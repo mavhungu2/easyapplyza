@@ -1,0 +1,66 @@
+<nav class="nav">
+  <a routerLink="/" class="logo">EasyApply<span>ZA</span></a>
+  <div class="nav-links">
+    <a routerLink="/dashboard">Dashboard</a>
+    <a routerLink="/jobs">Jobs</a>
+    <a routerLink="/queue" class="active">Apply queue</a>
+    <a routerLink="/cv-builder">Tailor CV</a>
+    @if (auth.currentUser$ | async; as u) {
+      <span class="user-email">{{ u.email }}</span>
+      <button type="button" class="btn btn-secondary" (click)="logout()">Sign out</button>
+    }
+  </div>
+</nav>
+
+<main class="queue-page">
+  <header class="queue-header">
+    <h1>Apply queue</h1>
+    <p>Add jobs from the Jobs page, then apply to all at once.</p>
+  </header>
+
+  @if (loading()) {
+    <div class="loading">Loading...</div>
+  } @else if (queuedJobs().length === 0) {
+    <div class="empty-state">
+      <p>Your queue is empty.</p>
+      <a routerLink="/jobs" class="btn btn-primary">Browse jobs</a>
+    </div>
+  } @else {
+    @if (!canApply()) {
+      <div class="quota-banner">
+        You've used your free applications this month. <a routerLink="/pricing">Upgrade to Premium</a> for unlimited.
+      </div>
+    }
+
+    <div class="queue-actions">
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="applyToAll()"
+        [disabled]="applying() || !canApply()"
+      >
+        {{ applying() ? `Applying ${applyProgress().current}/${applyProgress().total}...` : 'Apply to all' }}
+      </button>
+    </div>
+
+    <div class="queue-list">
+      @for (item of queuedJobs(); track item.job.id) {
+        <div class="queue-item">
+          <div class="queue-item-main">
+            <h3>{{ item.job.title }}</h3>
+            <span class="company">{{ item.job.company }} • {{ item.job.location }}</span>
+            <span class="salary">{{ formatSalary(item.job.salaryMin, item.job.salaryMax) }}</span>
+          </div>
+          <button
+            type="button"
+            class="btn-remove"
+            (click)="removeFromQueue(item.job.id)"
+            [disabled]="applying()"
+          >
+            Remove
+          </button>
+        </div>
+      }
+    </div>
+  }
+</main>

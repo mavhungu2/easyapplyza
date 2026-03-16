@@ -1,0 +1,85 @@
+<nav class="nav">
+  <a routerLink="/" class="logo">EasyApply<span>ZA</span></a>
+  <div class="nav-links">
+    <a routerLink="/dashboard">Dashboard</a>
+    <a routerLink="/jobs">Jobs</a>
+    <a routerLink="/queue">Queue</a>
+    <a routerLink="/onboarding">Profile</a>
+    <a routerLink="/pricing">Pricing</a>
+    <a routerLink="/cv-builder">Tailor CV</a>
+    @if (user | async; as u) {
+      <span class="user-email">{{ u.email }}</span>
+      <button type="button" class="btn btn-secondary" (click)="logout()">Sign out</button>
+    }
+  </div>
+</nav>
+
+<main class="dashboard">
+  <header class="dashboard-header">
+    <h1>Dashboard</h1>
+    <p>Welcome back! Here's your job search overview.</p>
+  </header>
+
+  @if (loading()) {
+    <div class="loading">Loading...</div>
+  } @else {
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-value">{{ applicationsList().length }}</span>
+        <span class="stat-label">Applications sent</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ interviewsCount() }}</span>
+        <span class="stat-label">Interviews</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ applicationsLeft() }}</span>
+        <span class="stat-label">Applications left this month</span>
+      </div>
+    </div>
+
+    @if (applicationsList().length > 0) {
+      <section class="activity">
+        <h2>Recent activity</h2>
+        <div class="activity-list">
+          @for (app of applicationsList(); track app.id) {
+            <div class="activity-item">
+              <div class="activity-main">
+                <span class="activity-title">{{ app.jobTitle }}</span>
+                <span class="activity-company">{{ app.company }}{{ app.location ? ' • ' + app.location : '' }}</span>
+              </div>
+              <div class="activity-meta">
+                <span class="status-badge" [class]="app.status">{{ app.status }}</span>
+                <span class="activity-date">{{ formatDate(app.appliedAt) }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="quick-actions">
+      <h2>Quick actions</h2>
+      <div class="action-cards">
+        @if (!profileComplete()) {
+          <a routerLink="/onboarding" class="action-card">
+            <h3>Complete your profile</h3>
+            <p>Add your CV and skills to get started</p>
+          </a>
+        }
+        <a routerLink="/jobs" class="action-card">
+          <h3>Browse jobs</h3>
+          <p>Find roles at Naspers, Takealot, Vodacom and more</p>
+        </a>
+        <a routerLink="/queue" class="action-card">
+          <h3>Apply queue</h3>
+          <p>Add jobs and apply to all at once</p>
+        </a>
+        <a routerLink="/cv-builder" class="action-card">
+          <h3>Tailor your CV</h3>
+          <p>Paste a job description and get an optimised CV</p>
+        </a>
+      </div>
+    </section>
+  }
+</main>

@@ -1,0 +1,1 @@
+export const FREE_APPLICATIONS_PER_MONTH = 3;

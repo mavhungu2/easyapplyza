@@ -1,0 +1,67 @@
+<nav class="nav">
+  <a routerLink="/" class="logo">EasyApply<span>ZA</span></a>
+  <div class="nav-links">
+    <a routerLink="/dashboard">Dashboard</a>
+    <a routerLink="/jobs">Jobs</a>
+    <a routerLink="/queue">Queue</a>
+    <a routerLink="/onboarding">Profile</a>
+    <a routerLink="/cv-builder" class="active">Tailor CV</a>
+    @if (auth.currentUser$ | async; as u) {
+      <span class="user-email">{{ u.email }}</span>
+      <button type="button" class="btn btn-secondary" (click)="logout()">Sign out</button>
+    }
+  </div>
+</nav>
+
+<main class="cv-builder">
+  <header class="builder-header">
+    <h1>AI CV Builder</h1>
+    <p>Paste a job description and we'll tailor your CV and cover letter for the role.</p>
+  </header>
+
+  @if (!generated()) {
+    <div class="input-section">
+      <label for="jobDesc">Job description</label>
+      <textarea
+        id="jobDesc"
+        [(ngModel)]="jobDescription"
+        placeholder="Paste the full job description here. Include requirements, responsibilities, and keywords..."
+        rows="5"
+      ></textarea>
+      @if (errorMessage()) {
+        <div class="error-banner">{{ errorMessage() }}</div>
+      }
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="generate()"
+        [disabled]="loading()"
+      >
+        {{ loading() ? 'Generating...' : 'Generate tailored CV' }}
+      </button>
+    </div>
+  } @else {
+    <div class="output-section">
+      <div class="output-actions">
+        <button type="button" class="btn btn-secondary" (click)="reset()">Start over</button>
+      </div>
+
+      <div class="output-cards">
+        <div class="output-card">
+          <div class="output-header">
+            <h2>Tailored CV</h2>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="downloadCv()">Download</button>
+          </div>
+          <pre class="output-content">{{ tailoredCv() }}</pre>
+        </div>
+        <div class="output-card">
+          <div class="output-header">
+            <h2>Cover letter</h2>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="downloadLetter()">Download</button>
+          </div>
+          <pre class="output-content">{{ coverLetter() }}</pre>
+        </div>
+      </div>
+    </div>
+  }
+</main>

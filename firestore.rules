@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can read/write their own profile
+    match /Users/{userId}/profile/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    // Users can read/write their own applications
+    match /Users/{userId}/Applications/{appId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    // Users can read/write their own apply queue
+    match /Users/{userId}/Queue/{jobId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
